@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Sonar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1822">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Marcellus&display=swap">
+<style>
+/* Layout: coluna única de até 640px, cabeçalho com cordas de guzheng, abas fixas embaixo, materiais em três sub-abas. */
+:root{
+  --bg:#0a1822; --surface:#102331; --surface2:#16303f; --line:#24475c;
+  --fg:#e7f2f6; --muted:#8fb0c0; --accent:#74d6e8; --accent-ink:#06222b;
+  --gold:#e6c57c; --good:#6fd9a3; --warn:#f2b45c; --bad:#f08585;
+  --r1:#9aa4a8; --r2:#6fbf8a; --r3:#6a9bea; --r4:#b58cf0; --r5:#eab559;
+  --display:'Marcellus','Iowan Old Style',Georgia,serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#edf5f7; --surface:#ffffff; --surface2:#e1eef2; --line:#bdd5de;
+    --fg:#0f2f3b; --muted:#4f7384; --accent:#0c7e99; --accent-ink:#ffffff;
+    --gold:#8c6a10; --good:#1f8a5a; --warn:#a8660a; --bad:#b93c3c;
+    --r1:#7b8589; --r2:#2f9a5f; --r3:#3b6fd0; --r4:#8650d0; --r5:#b87a12;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#edf5f7; --surface:#ffffff; --surface2:#e1eef2; --line:#bdd5de;
+  --fg:#0f2f3b; --muted:#4f7384; --accent:#0c7e99; --accent-ink:#ffffff;
+  --gold:#8c6a10; --good:#1f8a5a; --warn:#a8660a; --bad:#b93c3c;
+  --r1:#7b8589; --r2:#2f9a5f; --r3:#3b6fd0; --r4:#8650d0; --r5:#b87a12;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--body);
+  padding-block:12px 96px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+main{max-width:640px;margin:0 auto}
+#view{display:grid;gap:12px}
+h1{font:400 26px/1.2 var(--display);margin:6px 0 0;text-wrap:balance}
+h2{font:400 18px/1.3 var(--display);margin:0 0 10px;color:var(--gold);text-wrap:balance}
+p{margin:0}
+small,.muted{color:var(--muted)}
+small{font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:12px;padding:18px 16px 44px;display:grid;gap:8px}
+.hero .count{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.avatar{position:absolute;top:14px;right:14px;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:var(--surface2)}
+.mini{width:18px;height:18px;vertical-align:-4px;margin-right:6px;object-fit:contain}
+.big{font:400 64px/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.strings{position:absolute;left:0;right:0;bottom:0;width:100%;height:34px;color:var(--accent);opacity:.45}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;min-width:0}
+.fld>span{font-size:12px;color:var(--muted)}
+.in{width:100%;min-width:0;background:var(--surface2);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 10px;font:inherit;font-variant-numeric:tabular-nums}
+.in:focus-visible,.btn:focus-visible,.tab:focus-visible,.sb:focus-visible,.sg:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;grid-column:1/-1;min-width:0}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.btn{font:inherit;font-weight:500;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.kv:first-child{border-top:0}
+.kv b{font-variant-numeric:tabular-nums}
+.kv small{flex-basis:100%;text-align:right}
+.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .2s}
+.done .bar>i,.bar.ok>i{background:var(--good)}
+.prog{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.prog:first-of-type{border-top:0}
+.prog>div:first-child{display:flex;justify-content:space-between;gap:10px}
+/* abas de materiais */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.sg{font:inherit;font-weight:500;background:none;border:0;border-radius:8px;color:var(--muted);padding:9px 0;cursor:pointer}
+.sg[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+/* item com ícone e botões */
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .bar{grid-column:1/-1}
+.nm{display:grid;min-width:0}
+.nm b{font-weight:500;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.ico{width:44px;height:44px;border-radius:8px;background:var(--surface2);border-bottom:4px solid var(--rc);position:relative;overflow:hidden}
+.ico::after{content:"";position:absolute;inset:9px 9px 7px;background:var(--rc);opacity:.9}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;background:var(--surface2)}
+.g-gem::after{clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%)}
+.g-book::after{border-radius:2px;inset:10px 11px 8px}
+.g-dot::after{border-radius:50%}
+.g-tri::after{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.g-horn::after{clip-path:polygon(0 100%,30% 30%,100% 0,60% 55%,100% 100%)}
+.g-crown::after{clip-path:polygon(0 100%,0 25%,25% 55%,50% 0,75% 55%,100% 25%,100% 100%)}
+.r1{--rc:var(--r1)}.r2{--rc:var(--r2)}.r3{--rc:var(--r3)}.r4{--rc:var(--r4)}.r5{--rc:var(--r5)}
+.stp{display:flex;align-items:center;gap:4px}
+.stp .in{width:60px;text-align:center;padding:9px 4px;-moz-appearance:textfield;appearance:textfield}
+.stp .in.wide{width:84px}
+.stp .in::-webkit-inner-spin-button,.stp .in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.sb{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--accent);font:500 22px/1 var(--body);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0}
+.sb:active{background:var(--accent);color:var(--accent-ink)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.tl:first-of-type{border-top:0}
+.tl>b{font-weight:500;padding-bottom:9px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.task:first-of-type{border-top:0}
+.task input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--accent)}
+.task span{display:grid;min-width:0}
+.task input:checked+span b{text-decoration:line-through;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;padding:7px 8px;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted);font-size:12px;border-top:0}
+.pill{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.ok{color:var(--good)}.no{color:var(--bad)}.warnc{color:var(--warn)}
+.day{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.day:first-of-type{border-top:0}
+.day.today b:first-child{color:var(--accent)}
+.day.today{box-shadow:inset 3px 0 0 var(--accent);padding-left:10px}
+.phase{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}
+.phase:first-of-type{border-top:0}
+textarea.in{min-height:90px;font-size:12px}
+.slot{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+.slot:first-of-type{border-top:0}
+.slot header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slot header b{font-family:var(--display);font-weight:400;font-size:16px}
+.slot header .in{width:auto;max-width:60%}
+ul.plain{margin:0;padding-left:18px;display:grid;gap:4px}
+details summary{cursor:pointer;font-family:var(--display);font-size:18px;color:var(--gold)}
+details[open] summary{margin-bottom:10px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px))}
+.tab{font:inherit;font-size:12px;background:none;border:0;border-top:2px solid transparent;color:var(--muted);padding:10px 0;cursor:pointer}
+.tab[aria-current="page"]{color:var(--accent);border-top-color:var(--accent)}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+</style>
+
+</head><body>
+<main>
+  <div id="view"></div>
+</main>
+<nav class="tabbar" aria-label="Seções">
+  <button class="tab" data-go="inicio">Início</button>
+  <button class="tab" data-go="primos">Primos</button>
+  <button class="tab" data-go="ascensao" data-grp="materiais">Materiais</button>
+  <button class="tab" data-go="rotina">Rotina</button>
+  <button class="tab" data-go="artefatos">Artefatos</button>
+</nav>
+
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+(function(){
+'use strict';
+var KEY='pingmo-prefarm-v1';
+var RELEASE=new Date(2027,0,27);
+var DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var SLOTS=['Flor da Vida','Pena da Morte','Ampulheta','Cálice','Tiara'];
+var ASCLV=[20,40,50,60,70,80,90];
+var GRP={inicio:'inicio',primos:'primos',ascensao:'materiais',talentos:'materiais',arma:'materiais',rotina:'rotina',artefatos:'artefatos'};
+var TABKEY={ascensao:'asc',talentos:'tal',arma:'arm'};
+
+/* Ascensão: mora, gema [tier, qtd], chefe, especialidade local, inimigo [tier, qtd] */
+var ASC=[
+ {m:20000, gem:[0,1], boss:0,  loc:3,  mob:[0,3]},
+ {m:40000, gem:[1,3], boss:2,  loc:10, mob:[0,15]},
+ {m:60000, gem:[1,6], boss:4,  loc:20, mob:[1,12]},
+ {m:80000, gem:[2,3], boss:8,  loc:30, mob:[1,18]},
+ {m:100000,gem:[2,6], boss:12, loc:45, mob:[2,12]},
+ {m:120000,gem:[3,6], boss:20, loc:60, mob:[2,24]}
+];
+/* Talento, do nível 1->2 até 9->10 */
+var TAL=[
+ {m:12500, bk:[0,3], mob:[0,6]},
+ {m:17500, bk:[1,2], mob:[1,3]},
+ {m:25000, bk:[1,4], mob:[1,4]},
+ {m:30000, bk:[1,6], mob:[1,6]},
+ {m:37500, bk:[1,9], mob:[1,9]},
+ {m:120000,bk:[2,4], mob:[2,4], wk:1},
+ {m:260000,bk:[2,6], mob:[2,6], wk:1},
+ {m:450000,bk:[2,12],mob:[2,9], wk:2},
+ {m:700000,bk:[2,16],mob:[2,12],wk:2,cr:1}
+];
+var EXP_MORA=1673000, EXP_WIT=419;
+/* Arma (vazamentos): Mora 225.000 de ascensão + 121.000 estimados de nível */
+var WEAPON=[['mora',346000],['wg0',5],['wg1',14],['wg2',14],['wg3',6],['wc0',15],['wc1',23],['wc2',27],['we0',23],['we1',27],['we2',41],['wo',61]];
+
+var LIST=[
+ {id:'mora',n:'Mora',r:5,g:'dot',step:10000},
+ {id:'wit',n:"Hero's Wit",r:4,g:'book',note:'ou outros livros de EXP'},
+ {id:'gem3',n:'Varunada Lazurite Gemstone',r:5,g:'gem'},
+ {id:'gem2',n:'Varunada Lazurite Chunk',r:4,g:'gem'},
+ {id:'gem1',n:'Varunada Lazurite Fragment',r:3,g:'gem'},
+ {id:'gem0',n:'Varunada Lazurite Sliver',r:2,g:'gem'},
+ {id:'boss',n:"Ravager's Broken Horn",r:4,g:'horn',note:'só a partir da 7.4'},
+ {id:'loc',n:'Glaze Lily',r:1,g:'dot',note:'especialidade local'},
+ {id:'mob0',n:'Firm Arrowhead',r:1,g:'tri'},
+ {id:'mob1',n:'Sharp Arrowhead',r:2,g:'tri'},
+ {id:'mob2',n:'Weathered Arrowhead',r:3,g:'tri'},
+ {id:'bk0',n:'Teachings of Diligence',r:2,g:'book'},
+ {id:'bk1',n:'Guide to Diligence',r:3,g:'book'},
+ {id:'bk2',n:'Philosophies of Diligence',r:4,g:'book'},
+ {id:'wk',n:"Effulgent Illusion's Essence",r:5,g:'horn',note:'chefe semanal, nome de vazamento'},
+ {id:'cr',n:'Crown of Insight',r:5,g:'crown'},
+ {id:'wg3',n:'Divine Body from Guyun',r:5,g:'gem'},
+ {id:'wg2',n:'Relic from Guyun',r:4,g:'gem'},
+ {id:'wg1',n:'Lustrous Stone from Guyun',r:3,g:'gem'},
+ {id:'wg0',n:'Luminous Sands from Guyun',r:2,g:'gem'},
+ {id:'wc2',n:'Golden Raven Insignia',r:3,g:'tri'},
+ {id:'wc1',n:'Silver Raven Insignia',r:2,g:'tri'},
+ {id:'wc0',n:'Treasure Hoarder Insignia',r:1,g:'tri'},
+ {id:'we2',n:'Blood-Blighted Void Core',r:4,g:'horn',note:'nome provisório'},
+ {id:'we1',n:'Blood-Blighted Armored Tail',r:3,g:'horn',note:'nome provisório'},
+ {id:'we0',n:'Blood-Blighted Carapace',r:2,g:'horn',note:'nome provisório'},
+ {id:'wo',n:'Mystic Enhancement Ore',r:4,g:'gem',note:'equivalentes, estimativa'}
+];
+var ITEMS={};LIST.forEach(function(it){ITEMS[it.id]=it;});
+var TABITEMS={
+ asc:['wit','gem3','gem2','gem1','gem0','boss','loc','mob2','mob1','mob0'],
+ tal:['cr','wk','bk2','bk1','bk0','mob2','mob1','mob0'],
+ arm:['wg3','wg2','wg1','wg0','wo','we2','we1','we0','wc2','wc1','wc0']
+};
+
+function defState(){return {
+  inv:{},
+  goal:{aFrom:0,aTo:6,tf:[1,1,1],tt:[10,10,10],exp:true},
+  pr:{primos:0,fates:0,pity:0,guar:false,C:6,wOn:true,R:5,
+      inc:{daily:60,welkin:false,abyss:600,theater:800,other:0}},
+  done:{},
+  arts:SLOTS.map(function(){return {s:'',m:'',st:0,n:''}}),
+  cv:{cr:0,cd:0}
+};}
+function merge(a,b){
+  if(Array.isArray(a)){return Array.isArray(b)?b:a;}
+  if(a&&typeof a==='object'){
+    var o={};for(var k in a){o[k]=(b&&b[k]!==undefined)?merge(a[k],b[k]):a[k];}
+    if(b&&typeof b==='object'){for(var j in b){if(!(j in o))o[j]=b[j];}}
+    return o;
+  }
+  return (b===undefined||b===null)?a:b;
+}
+var S;
+function load(){
+  try{var j=JSON.parse(localStorage.getItem(KEY)||'null');S=merge(defState(),j||{});}
+  catch(e){S=defState();}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+load();
+
+/* utilidades */
+function $(s){return document.querySelector(s);}
+function fmt(n){return Math.round(n).toLocaleString('pt-BR');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function get(p){return p.split('.').reduce(function(o,k){return o==null?o:o[k];},S);}
+function setp(p,v){var ks=p.split('.'),o=S;for(var i=0;i<ks.length-1;i++){o=o[ks[i]];}o[ks[ks.length-1]]=v;}
+function pct(a,b){return b>0?Math.max(0,Math.min(100,a/b*100)):0;}
+function dk(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function today0(){var d=new Date();d.setHours(0,0,0,0);return d;}
+function daysLeft(){return Math.max(0,Math.ceil((RELEASE-today0())/864e5));}
+function countDays(set){var n=0,d=today0(),l=daysLeft();for(var i=0;i<l;i++){if(set.indexOf(d.getDay())>-1)n++;d.setDate(d.getDate()+1);}return n;}
+function fld(label,path,max){return '<label class="fld"><span>'+label+'</span><input class="in" type="number" inputmode="numeric" min="0"'+(max?' max="'+max+'"':'')+' data-b="'+path+'" value="'+esc(get(path))+'"></label>';}
+function fldI(label,path,ic){return '<label class="fld"><span><img class="mini" src="icons/items/'+ic+'.png" alt="" data-ic="'+ic+'">'+label+'</span><input class="in" type="number" inputmode="numeric" min="0" data-b="'+path+'" value="'+esc(get(path))+'"></label>';}
+function sel(label,path,opts,cls){var v=get(path);return '<label class="fld"><span>'+label+'</span><select class="in" data-t="n" data-b="'+path+'" aria-label="'+esc(label||path)+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]==v?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>';}
+function chk(label,path){return '<label class="fld chk"><input type="checkbox" data-t="c" data-b="'+path+'"'+(get(path)?' checked':'')+'><span>'+label+'</span></label>';}
+function kv(a,b,c){return '<div class="kv"><span>'+a+'</span><b>'+b+'</b>'+(c?'<small>'+c+'</small>':'')+'</div>';}
+function barH(p,cls){return '<div class="bar '+(cls||'')+'"><i style="width:'+p.toFixed(1)+'%"></i></div>';}
+
+/* plano de materiais, separado por aba */
+function plan(){
+  var g=S.goal,P={asc:{},tal:{},arm:{}},i,k,l;
+  function add(t,id,q){if(q)P[t][id]=(P[t][id]||0)+q;}
+  for(i=g.aFrom;i<g.aTo;i++){var a=ASC[i];add('asc','mora',a.m);add('asc','gem'+a.gem[0],a.gem[1]);add('asc','boss',a.boss);add('asc','loc',a.loc);add('asc','mob'+a.mob[0],a.mob[1]);}
+  if(g.exp){add('asc','mora',EXP_MORA);add('asc','wit',EXP_WIT);}
+  for(k=0;k<3;k++){for(l=g.tf[k];l<g.tt[k];l++){var t=TAL[l-1];add('tal','mora',t.m);add('tal','bk'+t.bk[0],t.bk[1]);add('tal','mob'+t.mob[0],t.mob[1]);add('tal','wk',t.wk);add('tal','cr',t.cr);}}
+  if(S.pr.wOn){WEAPON.forEach(function(w){add('arm',w[0],w[1]);});}
+  return P;
+}
+function total(P){var T={};['asc','tal','arm'].forEach(function(t){for(var id in P[t])T[id]=(T[id]||0)+P[t][id];});return T;}
+function tabPct(t,P,T){
+  var ids=Object.keys(P[t]).filter(function(id){return id!=='mora';});
+  if(!ids.length)return null;
+  var s=0;ids.forEach(function(id){s+=Math.min(1,(S.inv[id]||0)/T[id]);});
+  return s/ids.length*100;
+}
+function matProgress(){
+  var T=total(plan()),ids=Object.keys(T),s=0,full=0;
+  ids.forEach(function(id){var h=S.inv[id]||0;s+=Math.min(1,h/T[id]);if(h>=T[id])full++;});
+  return {pct:ids.length?s/ids.length*100:100,cnt:ids.length,full:full};
+}
+
+/* primogemas */
+function pullsFor(C,p){
+  var k=C+1,pity=Math.min(89,Math.max(0,p.pity||0));
+  var first=p.guar?90-pity:180-pity;
+  var f=Math.max(8,62-pity);
+  return {worst:first+(k-1)*180,exp:(p.guar?f:f+31)+(k-1)*93};
+}
+function prCalc(){
+  var p=S.pr,c=pullsFor(p.C,p),w=p.wOn?p.R*240:0,total=c.worst+w;
+  var have=(p.fates||0)+Math.floor((p.primos||0)/160);
+  var days=daysLeft(),inc=p.inc;
+  var gain=((inc.daily||0)+(inc.welkin?90:0))*days+Math.floor(days/16)*(inc.abyss||0)+Math.floor(days/30)*(inc.theater||0)+(inc.other||0);
+  var proj=Math.floor(((p.primos||0)+(p.fates||0)*160+gain)/160);
+  return {c:c,w:w,total:total,have:have,days:days,gain:gain,proj:proj};
+}
+
+/* rotina */
+var DAILY=[
+ {id:'com',t:'Comissões diárias',d:'+60 primogemas. Todo dia.'},
+ {id:'res',t:'Gastar a resina do dia',d:'Você ganha 180 por dia (1 a cada 8 minutos).'},
+ {id:'loc',t:'Coletar Glaze Lily',d:'A especialidade renasce em cerca de 2 dias. Meta: 168.'}
+];
+var LIVROS={id:'lv',t:'Domínio de livros Diligence',d:'Teachings, Guides e Philosophies. Terça, sexta e domingo.'};
+var GUYUN={id:'gy',t:'Domínio Guyun (arma)',d:'Luminous Sands, Lustrous Stone, Relic e Divine Body. Segunda, quinta e domingo.'};
+var WEEKLY={id:'wb',t:'Chefes semanais',d:'Os 3 primeiros custam 30 de resina. Reset toda segunda, 04:00 do servidor.'};
+var GEMBOSS={id:'gb',t:'Chefe que dropa gema Varunada',d:'Sliver 1, Fragment 9, Chunk 9, Gemstone 6 no total.'};
+var ENEMIES={id:'en',t:'Inimigos de drop',d:'Arrowheads (Hilichurl Shooters) e insígnias da arma.'};
+var ARTE={id:'ar',t:'Domínio de artefatos',d:'Procure o set dela quando o kit sair. Até lá, junte artefatos 5★ com crítico.'};
+var BYDAY={0:[LIVROS,GUYUN,ARTE],1:[GUYUN,WEEKLY],2:[LIVROS,ARTE],3:[GEMBOSS,ENEMIES,ARTE],4:[GUYUN,ARTE],5:[LIVROS,ENEMIES],6:[GEMBOSS,ENEMIES,ARTE]};
+function tasksFor(d){
+  var t=DAILY.concat(BYDAY[d.getDay()]||[]);
+  if(d.getDate()===1||d.getDate()===16)t=t.concat([{id:'abs',t:'Abismo Espiral reseta hoje',d:'Até 600 primogemas por reset.'}]);
+  if(d.getDate()===1)t=t.concat([{id:'tea',t:'Teatro Imaginário reseta hoje',d:'Reset mensal.'}]);
+  return t;
+}
+function taskRow(key,t){
+  var path='done.'+key+'|'+t.id;
+  return '<label class="task"><input type="checkbox" data-t="c" data-b="'+path+'"'+(get(path)?' checked':'')+'><span><b>'+t.t+'</b><small>'+t.d+'</small></span></label>';
+}
+function todayProgress(){
+  var d=new Date(),key=dk(d),ts=tasksFor(d),n=0;
+  ts.forEach(function(t){if(get('done.'+key+'|'+t.id))n++;});
+  return {n:n,total:ts.length};
+}
+
+/* ícones: procura icons/items/<id>.png e cai para o desenho se não existir */
+var MISS={};
+function ico(id){
+  var it=ITEMS[id];
+  return '<span class="ico r'+it.r+' g-'+it.g+'">'+(MISS[id]?'':'<img src="icons/items/'+id+'.png" alt="" data-ic="'+id+'" decoding="async">')+'</span>';
+}
+function stepper(id){
+  var it=ITEMS[id],st=it.step||1,p='inv.'+id,nm=esc(it.n);
+  return '<div class="stp"><button type="button" class="sb" data-p="'+p+'" data-st="'+(-st)+'" aria-label="Menos '+nm+'">\u2212</button>'+
+    '<input class="in'+(it.step?' wide':'')+'" type="number" inputmode="numeric" min="0" data-b="'+p+'" value="'+esc(S.inv[id]||0)+'" aria-label="Tenho: '+nm+'">'+
+    '<button type="button" class="sb" data-p="'+p+'" data-st="'+st+'" aria-label="Mais '+nm+'">+</button></div>';
+}
+function itemRow(id){
+  var it=ITEMS[id];
+  return '<div class="item" id="i-'+id+'">'+ico(id)+'<div class="nm"><b>'+esc(it.n)+'</b><small id="s-'+id+'"></small></div>'+stepper(id)+'<div class="bar"><i id="b-'+id+'"></i></div></div>';
+}
+
+/* ---------- Views ---------- */
+var VIEWS={};
+
+VIEWS.inicio={
+  html:function(){
+    var d=daysLeft(),d0=new Date(),key=dk(d0),strings='';
+    for(var i=0;i<7;i++){strings+='<path d="M0 '+(3+i*4.6)+'H320"/>';}
+    return ''+
+    '<section class="hero"><img class="avatar" src="icons/items/pingmo.png" alt="" data-ic="pingmo"><p class="eyebrow">Sonar · pré-farm da Pingmo</p>'+
+      '<div class="count"><span class="big">'+d+'</span><span>dias até a versão 7.4</span></div>'+
+      '<p class="muted">Previsão: 27/01/2027, segundo vazamentos. A HoYoverse ainda não confirmou.</p>'+
+      '<svg class="strings" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1" fill="none">'+strings+'</g></svg>'+
+    '</section>'+
+    '<section class="card"><h2>Onde você está</h2><div id="hprog"></div></section>'+
+    '<section class="card"><h2>Hoje, '+DIAS[d0.getDay()]+'</h2>'+tasksFor(d0).map(function(t){return taskRow(key,t);}).join('')+'</section>'+
+    '<section class="card"><details><summary>Backup dos dados</summary><p class="muted">Os dados ficam só neste aparelho. Copie o backup de vez em quando.</p>'+
+      '<div class="row"><button class="btn" data-act="copy">Copiar backup</button><button class="btn ghost" data-act="restore">Restaurar</button></div>'+
+      '<label class="fld" style="margin-top:10px"><span>Cole aqui para restaurar</span><textarea class="in" id="bk" spellcheck="false"></textarea></label>'+
+      '<p id="bkmsg" class="muted" style="margin-top:6px"></p></details></section>';
+  },
+  live:function(){
+    var P=plan(),T=total(P),c=prCalc(),h='';
+    [['Ascensão','asc'],['Talentos','tal'],['Arma','arm']].forEach(function(r){
+      var p=tabPct(r[1],P,T);
+      h+='<div class="prog"><div><span>'+r[0]+'</span><b>'+(p==null?'fora da meta':Math.round(p)+'%')+'</b></div>'+(p==null?'':barH(p,p>=100?'ok':''))+'</div>';
+    });
+    h+='<div class="prog"><div><span>Puxadas</span><b>'+fmt(Math.min(c.have,c.total))+' de '+fmt(c.total)+'</b></div>'+barH(pct(c.have,c.total),c.have>=c.total?'ok':'')+'</div>';
+    $('#hprog').innerHTML=h;
+  }
+};
+
+VIEWS.primos={
+  html:function(){
+    var p=S.pr;
+    var cOpts=[0,1,2,3,4,5,6].map(function(c){return [c,'C'+c+' ('+(c+1)+(c?' cópias':' cópia')+')'];});
+    var rOpts=[1,2,3,4,5].map(function(r){return [r,'R'+r+' ('+r+(r>1?' cópias':' cópia')+')'];});
+    return '<h1>Primogemas</h1>'+
+    '<section class="card"><h2>O que você tem</h2><div class="grid2">'+
+      fldI('Primogemas','pr.primos','primo')+fldI('Intertwined Fates','pr.fates','fate')+fld('Puxadas desde o último 5★ (0 a 89)','pr.pity',89)+
+      chk('O próximo 5★ é garantido (perdeu o 50/50)','pr.guar')+
+    '</div></section>'+
+    '<section class="card"><h2>Minha meta</h2><div class="grid2">'+
+      sel('Constelação da Pingmo','pr.C',cOpts)+
+      chk('Incluir a arma exclusiva','pr.wOn')+
+      (p.wOn?sel('Refinamento da arma','pr.R',rOpts):'')+
+    '</div></section>'+
+    '<section class="card"><h2>O que garante</h2><div id="prout"></div></section>'+
+    '<section class="card"><h2>O que entra até a 7.4</h2><div class="grid2">'+
+      fld('Primos por dia (comissões)','pr.inc.daily')+
+      fld('Abismo, por reset (16 em 16 dias)','pr.inc.abyss')+
+      fld('Teatro, por mês','pr.inc.theater')+
+      fld('Outros (eventos, baús, etc.)','pr.inc.other')+
+      chk('Tenho a Bênção da Lua Crescente (90 por dia)','pr.inc.welkin')+
+    '</div><div id="princ" style="margin-top:10px"></div></section>'+
+    '<section class="card"><h2>Tabela por constelação</h2><div class="scroll"><table id="ptab"></table></div>'+
+      '<p class="muted" style="margin-top:8px">Pior caso: perder todos os 50/50 e chegar ao pity 90 em cada 5★. Média: estimativa de cerca de 62 puxadas por 5★, sem contar o Capturing Radiance, então a sua média real pode ser um pouco menor.</p></section>';
+  },
+  live:function(){
+    var p=S.pr,r=prCalc(),c0=pullsFor(0,p),miss=Math.max(0,r.total-r.have);
+    var out=kv('Personagem C'+p.C+' ('+(p.C+1)+(p.C?' cópias':' cópia')+'), pior caso',fmt(r.c.worst)+' puxadas',fmt(r.c.worst*160)+' primos')+
+      kv('Personagem, média esperada','≈ '+fmt(r.c.exp)+' puxadas','≈ '+fmt(r.c.exp*160)+' primos')+
+      (p.wOn?kv('Arma R'+p.R+', pior caso',fmt(r.w)+' puxadas',fmt(r.w*160)+' primos (até 240 por cópia; confira a regra no jogo)'):'')+
+      kv('Total para ter garantido',fmt(r.total)+' puxadas',fmt(r.total*160)+' primos')+
+      kv('Você tem',fmt(r.have)+' puxadas')+barH(pct(r.have,r.total),r.have>=r.total?'ok':'')+
+      kv('Falta',fmt(miss)+' puxadas',fmt(miss*160)+' primos')+
+      '<p class="muted" style="margin-top:8px">Só ela, sem constelações (C0): garantida com '+fmt(c0.worst)+' puxadas, ou '+fmt(c0.worst*160)+' primos.'+(p.C>=3?' Passar de C2 sai muito caro. Vale garantir a C0 primeiro e decidir o resto depois.':'')+'</p>';
+    $('#prout').innerHTML=out;
+    var perDay=r.days>0?Math.max(0,Math.ceil((r.total*160-(p.primos||0)-(p.fates||0)*160)/r.days)):0;
+    $('#princ').innerHTML=kv('Dias até a 7.4',fmt(r.days))+
+      kv('Entram até lá','≈ '+fmt(r.gain)+' primos')+
+      kv('Puxadas no lançamento','≈ '+fmt(r.proj),r.proj>=r.total?'Cobre o pior caso da sua meta.':(r.proj>=r.c.exp+r.w?'Cobre a média, mas não o pior caso.':'Ainda não cobre a média da sua meta.'))+
+      kv('Para garantir a meta no lançamento','≈ '+fmt(perDay)+' primos por dia','somando o que você já tem');
+    var rows='<tr><th>Meta</th><th>Média</th><th>Pior caso</th><th>Primos (pior)</th><th>Você chega?</th></tr>';
+    for(var C=0;C<=6;C++){
+      var x=pullsFor(C,p);
+      rows+='<tr><td>C'+C+'</td><td>≈ '+fmt(x.exp)+'</td><td>'+fmt(x.worst)+'</td><td>'+fmt(x.worst*160)+'</td><td>'+
+        (r.proj>=x.worst?'<span class="pill ok">pior caso</span>':(r.proj>=x.exp?'<span class="pill warnc">só média</span>':'<span class="pill no">ainda não</span>'))+'</td></tr>';
+    }
+    $('#ptab').innerHTML=rows;
+  }
+};
+
+/* materiais: três sub-abas com a mesma estrutura */
+function seg(cur){
+  return '<div class="seg" role="tablist">'+[['ascensao','Ascensão'],['talentos','Talentos'],['arma','Arma']].map(function(s){
+    return '<button type="button" class="sg" data-go="'+s[0]+'"'+(s[0]===cur?' aria-current="page"':'')+'>'+s[1]+'</button>';
+  }).join('')+'</div>';
+}
+function matView(name){
+  var t=TABKEY[name];
+  return {
+    html:function(){
+      var form='',list='';
+      if(name==='ascensao'){
+        var aOpts=ASCLV.map(function(lv,i){return [i,i===0?'Nv 20 (nenhuma)':'Asc. '+i+' · nv '+lv];});
+        form='<section class="card"><div class="grid2">'+sel('Ascensão atual','goal.aFrom',aOpts)+sel('Ascensão alvo','goal.aTo',aOpts)+
+          chk('Incluir a experiência de nível 1 a 90 ('+fmt(EXP_MORA)+' de Mora e '+EXP_WIT+' de Hero\'s Wit)','goal.exp')+'</div></section>';
+      }else if(name==='talentos'){
+        var tOpts=[1,2,3,4,5,6,7,8,9,10].map(function(x){return [x,'Nv '+x];});
+        var rows='';
+        for(var k=0;k<3;k++){rows+='<div class="tl"><b>Talento '+(k+1)+'</b>'+sel('Atual','goal.tf.'+k,tOpts)+sel('Meta','goal.tt.'+k,tOpts)+'</div>';}
+        form='<section class="card">'+rows+'<div class="row"><button type="button" class="btn ghost" data-act="maxgoal">Tudo no nível 10</button></div></section>';
+      }else{
+        var rOpts=[1,2,3,4,5].map(function(r){return [r,'R'+r];});
+        form='<section class="card"><div class="grid2">'+chk('Vou pegar a arma exclusiva','pr.wOn')+(S.pr.wOn?sel('Refinamento','pr.R',rOpts):'')+'</div>'+
+          '<p class="muted" style="margin-top:10px">O nome e os status da arma ainda não foram divulgados. As quantidades vêm de vazamentos da 7.4 e podem mudar.</p></section>';
+      }
+      var P=plan(),ids=TABITEMS[t].filter(function(id){return P[t][id];});
+      if(ids.length){list='<section class="card">'+ids.map(itemRow).join('')+'</section>';}
+      else if(name==='arma'){list='<section class="card"><p class="muted">A arma está fora da meta. Ligue a opção acima para ver os materiais.</p></section>';}
+      return '<h1>Materiais</h1>'+seg(name)+form+'<section class="card"><div id="tp"></div></section>'+
+        '<section class="card">'+itemRow('mora')+'</section>'+list+
+        (name==='arma'?'<section class="card"><p class="muted">Mora da arma: 225.000 de ascensão (vazamento) mais cerca de 121.000 de nível (estimativa minha). As Mystic Enhancement Ore são equivalentes: 605.000 de EXP até o nível 90.</p></section>':'');
+    },
+    live:function(){
+      var P=plan(),T=total(P);
+      function rowLive(id,own){
+        var q=T[id],h=S.inv[id]||0,row=$('#i-'+id);if(!row)return;
+        var rem=Math.max(0,q-h),it=ITEMS[id],extra=[];
+        row.classList.toggle('done',h>=q);
+        if(id==='mora')extra.push('esta aba: '+fmt(own||0));
+        else{
+          if(P.asc[id]&&P.tal[id])extra.push('usado em ascensão e talentos');
+          if(it.note)extra.push(it.note);
+        }
+        $('#s-'+id).textContent=(rem?'faltam '+fmt(rem)+(id==='mora'?'':' de '+fmt(q)):'completo')+(extra.length?' · '+extra.join(' · '):'');
+        $('#b-'+id).style.width=pct(h,q)+'%';
+      }
+      if(T.mora)rowLive('mora',P[t].mora);
+      else{var mr=$('#i-mora');if(mr){$('#s-mora').textContent='sem Mora na meta';$('#b-mora').style.width='0%';}}
+      Object.keys(P[t]).forEach(function(id){if(id!=='mora')rowLive(id);});
+      var p=tabPct(t,P,T);
+      $('#tp').innerHTML=p==null?'<p class="muted">Nada para juntar nesta aba com a meta atual.</p>':
+        '<div class="prog" style="border:0;padding:0"><div><span>Pronto nesta aba</span><b>'+Math.round(p)+'%</b></div>'+barH(p,p>=100?'ok':'')+'</div>';
+    }
+  };
+}
+VIEWS.ascensao=matView('ascensao');
+VIEWS.talentos=matView('talentos');
+VIEWS.arma=matView('arma');
+
+VIEWS.rotina={
+  html:function(){
+    var d0=new Date(),key=dk(d0),dow=d0.getDay(),order=[1,2,3,4,5,6,0];
+    var week=order.map(function(i){
+      var ts=(BYDAY[i]||[]).map(function(t){return t.t;}).join('; ');
+      return '<div class="day'+(i===dow?' today':'')+'"><b>'+DIAS[i]+'</b><span>'+ts+'</span></div>';
+    }).join('');
+    var dl=daysLeft(),books=countDays([2,5,0]),guy=countDays([1,4,0]);
+    return '<h1>Rotina</h1>'+
+    '<section class="card"><h2>Hoje, '+DIAS[dow]+' '+d0.getDate()+'/'+(d0.getMonth()+1)+'</h2>'+tasksFor(d0).map(function(t){return taskRow(key,t);}).join('')+'</section>'+
+    '<section class="card"><h2>A semana</h2>'+week+'<p class="muted" style="margin-top:8px">Todos os dias: comissões, resina e Glaze Lily. O reset diário acontece às 04:00 do horário do servidor.</p></section>'+
+    '<section class="card"><h2>Cronograma até a 7.4</h2>'+
+      '<div class="phase"><b>Agora</b><span>Glaze Lily, Arrowheads, a gema Varunada e o domínio Guyun já existem no jogo. Comece por eles.</span></div>'+
+      '<div class="phase"><b>Toda semana</b><span>Livros Diligence nos '+books+' dias de domínio que restam. Guyun da arma em '+guy+' dias. Chefes semanais toda segunda.</span></div>'+
+      '<div class="phase"><b>Na 7.4</b><span>Ravager\'s Broken Horn (46) quando o chefe novo abrir, e os drops novos da arma. Guarde resina para esse dia.</span></div>'+
+      '<p class="muted" style="margin-top:8px">Faltam '+dl+' dias. Dá '+fmt(dl*180)+' de resina natural até lá.</p></section>'+
+    '<section class="card"><h2>Resina</h2><ul class="plain"><li>180 por dia, 1 a cada 8 minutos.</li><li>Dia de domínio: 9 corridas de 20 de resina.</li><li>Chefe semanal: 30 de resina nas 3 primeiras vezes por semana.</li></ul></section>';
+  },
+  live:function(){}
+};
+
+VIEWS.artefatos={
+  html:function(){
+    var st=[[0,'Ainda falta'],[1,'Tenho um mediano'],[2,'Bom'],[3,'Perfeito']];
+    var slots=SLOTS.map(function(nm,i){
+      return '<div class="slot"><header><b>'+nm+'</b>'+
+        '<select class="in" data-t="n" data-b="arts.'+i+'.st" aria-label="Estado: '+nm+'">'+st.map(function(o){return '<option value="'+o[0]+'"'+(o[0]==S.arts[i].st?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></header>'+
+        '<div class="grid2"><label class="fld"><span>Set</span><input class="in" type="text" data-b="arts.'+i+'.s" value="'+esc(S.arts[i].s)+'"></label>'+
+        '<label class="fld"><span>Atributo principal</span><input class="in" type="text" data-b="arts.'+i+'.m" value="'+esc(S.arts[i].m)+'"></label></div>'+
+        '<label class="fld"><span>Substats que quero</span><input class="in" type="text" data-b="arts.'+i+'.n" value="'+esc(S.arts[i].n)+'"></label></div>';
+    }).join('');
+    return '<h1>Artefatos</h1>'+
+    '<section class="card"><h2>Meu conjunto</h2><div class="kv"><span>Perfeitos</span><b id="ao"></b></div><div id="aob"></div>'+slots+
+      '<p class="muted" style="margin-top:8px">O set e os atributos ideais da Pingmo só saem com o kit oficial. Preencha quando souber.</p></section>'+
+    '<section class="card"><h2>Calculadora de CV</h2><div class="grid2">'+fld('Taxa crítica dos substats (%)','cv.cr')+fld('Dano crítico dos substats (%)','cv.cd')+'</div><div id="cvout" style="margin-top:10px"></div></section>'+
+    '<section class="card"><h2>O que é um artefato perfeito</h2><ul class="plain"><li>5★ e no nível 20.</li><li>Set e atributo principal certos para a personagem.</li><li>Substats úteis nos quatro espaços.</li><li>Rolls altos: o CV é a conta rápida, taxa crítica ×2 mais dano crítico.</li></ul></section>';
+  },
+  live:function(){
+    var n=S.arts.filter(function(a){return a.st==3;}).length;
+    $('#ao').textContent=n+' de 5';$('#aob').innerHTML=barH(n/5*100,n===5?'ok':'');
+    var cr=S.cv.cr||0,cd=S.cv.cd||0,cv=2*cr+cd,lab=cv>=50?'excelente':cv>=40?'muito bom':cv>=30?'bom':cv>=20?'razoável':'fraco';
+    $('#cvout').innerHTML=kv('CV',cv.toFixed(1),cv?lab+' (faixa comum da comunidade)':'')+kv('Rolls de crítico ≈',(cr/3.89+cd/7.77).toFixed(1),'Cada roll máximo vale 3,89% de taxa ou 7,77% de dano crítico.');
+  }
+};
+
+/* ---------- Navegação e eventos ---------- */
+var tab='inicio',lastMat='ascensao';
+function validTab(t){return VIEWS.hasOwnProperty(t)?t:'inicio';}
+function render(){
+  var y=window.scrollY;
+  if(GRP[tab]==='materiais')lastMat=tab;
+  $('#view').innerHTML=VIEWS[tab].html();
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
+    var g=b.dataset.grp||b.dataset.go;
+    if(g===GRP[tab])b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  VIEWS[tab].live();
+  window.scrollTo(0,y);
+}
+function go(t){
+  tab=validTab(t);
+  if(location.hash!=='#'+tab){try{location.hash=tab;}catch(e){}}
+  window.scrollTo(0,0);render();
+}
+function copyText(txt,done){
+  function fallback(){var ta=$('#bk');if(ta){ta.value=txt;ta.focus();ta.select();}done(false);}
+  try{navigator.clipboard.writeText(txt).then(function(){done(true);},fallback);}catch(e){fallback();}
+}
+var view=$('#view');
+function onBind(e){
+  var t=e.target,p=t.dataset&&t.dataset.b;if(!p)return;
+  var heavy=t.tagName==='SELECT'||t.type==='checkbox';
+  if(heavy&&e.type==='input')return;
+  var v;
+  if(t.type==='checkbox')v=t.checked;
+  else if(t.dataset.t==='n')v=Number(t.value)||0;
+  else if(t.type==='number'){v=Math.max(0,Number(t.value)||0);}
+  else v=t.value;
+  setp(p,v);save();
+  if(heavy)render();else VIEWS[tab].live();
+}
+view.addEventListener('input',onBind);
+view.addEventListener('change',onBind);
+
+/* botões + e −: um toque soma uma vez, segurar repete cada vez mais rápido */
+var holdT=null,holdN=0,downBtn=null;
+function bump(b){
+  var p=b.dataset.p,nv=Math.max(0,(Number(get(p))||0)+Number(b.dataset.st));
+  setp(p,nv);
+  var inp=view.querySelector('input[data-b="'+p+'"]');if(inp)inp.value=nv;
+  VIEWS[tab].live();
+}
+function stopHold(){if(holdT){clearTimeout(holdT);holdT=null;}if(downBtn){downBtn=null;save();}}
+function loop(b){
+  holdN++;bump(b);
+  holdT=setTimeout(function(){loop(b);},Math.max(35,140-holdN*8));
+}
+view.addEventListener('pointerdown',function(e){
+  var b=e.target.closest('.sb');if(!b)return;
+  e.preventDefault();stopHold();downBtn=b;holdN=0;bump(b);
+  holdT=setTimeout(function(){loop(b);},420);
+});
+window.addEventListener('pointerup',stopHold);
+window.addEventListener('pointercancel',stopHold);
+window.addEventListener('blur',stopHold);
+view.addEventListener('contextmenu',function(e){if(e.target.closest('.sb'))e.preventDefault();});
+/* ícone que não existe: some e o desenho padrão aparece */
+view.addEventListener('error',function(e){
+  var t=e.target;
+  if(t&&t.tagName==='IMG'&&t.dataset.ic){MISS[t.dataset.ic]=1;t.remove();}
+},true);
+
+view.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');
+  if(g){go(g.dataset.go);return;}
+  var s=e.target.closest('.sb');
+  if(s){if(e.detail===0){bump(s);save();}return;}
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act;
+  if(a==='maxgoal'){S.goal.tf=[1,1,1];S.goal.tt=[10,10,10];save();render();}
+  else if(a==='copy'){
+    copyText(JSON.stringify(S),function(ok){$('#bkmsg').textContent=ok?'Backup copiado.':'Não consegui copiar sozinho. O texto está no campo, é só selecionar e copiar.';});
+  }
+  else if(a==='restore'){
+    try{var j=JSON.parse($('#bk').value);S=merge(defState(),j);save();render();}
+    catch(err){$('#bkmsg').textContent='Esse texto não parece um backup válido.';}
+  }
+});
+Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
+  b.addEventListener('click',function(){go(b.dataset.grp==='materiais'?lastMat:b.dataset.go);});
+});
+window.addEventListener('hashchange',function(){var t=validTab(location.hash.slice(1));if(t!==tab){tab=t;render();}});
+tab=validTab(location.hash.slice(1));
+render();
+})();
+</script>
+</body></html>

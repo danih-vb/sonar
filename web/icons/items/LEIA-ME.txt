@@ -1,0 +1,38 @@
+ÍCONES DOS ITENS
+
+Coloque aqui um PNG por item, com o nome exato da primeira coluna (minúsculo, extensão .png).
+Quadrado, de 96 a 128 pixels, de preferência com fundo transparente.
+Se um arquivo não existir, o app mostra um desenho no lugar, sem erro.
+
+mora.png -> Mora   [pronto]
+wit.png  -> Hero's Wit
+gem3.png -> Varunada Lazurite Gemstone   [pronto]
+gem2.png -> Varunada Lazurite Chunk   [pronto]
+gem1.png -> Varunada Lazurite Fragment   [pronto]
+gem0.png -> Varunada Lazurite Sliver   [pronto]
+boss.png -> Ravager's Broken Horn   [pronto]
+loc.png  -> Glaze Lily   [pronto]
+mob0.png -> Firm Arrowhead   [pronto]
+mob1.png -> Sharp Arrowhead   [pronto]
+mob2.png -> Weathered Arrowhead   [pronto]
+bk0.png  -> Teachings of Diligence   [pronto]
+bk1.png  -> Guide to Diligence   [pronto]
+bk2.png  -> Philosophies of Diligence   [pronto]
+wk.png   -> Effulgent Illusion's Essence (chefe semanal, nome de vazamento)   [pronto]
+cr.png   -> Crown of Insight   [pronto]
+wg3.png  -> Divine Body from Guyun   [pronto]
+wg2.png  -> Relic from Guyun   [pronto]
+wg1.png  -> Lustrous Stone from Guyun   [pronto]
+wg0.png  -> Luminous Sands from Guyun   [pronto]
+wc2.png  -> Golden Raven Insignia   [pronto]
+wc1.png  -> Silver Raven Insignia   [pronto]
+wc0.png  -> Treasure Hoarder Insignia   [pronto]
+we2.png  -> Blood-Blighted Void Core (nome provisório)   [pronto]
+we1.png  -> Blood-Blighted Armored Tail (nome provisório)   [pronto]
+we0.png  -> Blood-Blighted Carapace (nome provisório)   [pronto]
+wo.png   -> Mystic Enhancement Ore   [pronto]
+
+EXTRAS
+primo.png -> Primogem (ícone no campo de primogemas)
+fate.png  -> Intertwined Fate (ícone no campo de puxadas)
+pingmo.png -> retrato da Pingmo (topo do Início)
